@@ -1,7 +1,5 @@
 ﻿# Домашнее задание к занятию "Защита сети" - Дорофеев Максим
 
-Методичка: https://github.com/netology-code/sdb-homeworks/blob/main/13-03.md
-
 Лаба в VMware. Сеть VMnet8 192.168.114.0/24, шлюз 192.168.114.2.
 
 - target: net-defense-target, 192.168.114.130, ens33
