@@ -2,16 +2,16 @@
 
 Методичка: https://github.com/netology-code/sdb-homeworks/blob/main/13-03.md
 
-Лаба в VMware, сеть VMnet8 192.168.114.0/24, шлюз 192.168.114.2.
+Лаба в VMware. Сеть VMnet8 192.168.114.0/24, шлюз 192.168.114.2.
 
-- target (защищаемая): net-defense-target, 192.168.114.130, ens33
-- check (проверочная): net-defense-check, 192.168.114.20, ens33
+- target: net-defense-target, 192.168.114.130, ens33
+- check: net-defense-check, 192.168.114.20, ens33
 
-На check сначала apt не ходил. Оказалось, DHCP кроме .20 выдал ещё .130 (как у target). В netplan оставил статический 192.168.114.20/24 и gateway/DNS 192.168.114.2. После этого ping 8.8.8.8 и apt update заработали.
+На check apt сначала не работал: DHCP повесил ещё адрес .130 (как у target). В netplan оставил только 192.168.114.20/24, gateway и DNS 192.168.114.2. Потом ping 8.8.8.8 и apt update прошли.
 
 ## Подготовка
 
-На target поставил Suricata. В /etc/suricata/suricata.yaml eth0 поменял на ens33.
+На target поставил Suricata. В yaml eth0 сменил на ens33.
 
 ```bash
 sudo apt install -y suricata
@@ -23,7 +23,7 @@ sudo systemctl status suricata --no-pager
 
 ![Suricata](img/suricata-status.png)
 
-Fail2Ban тоже поставил, jail sshd включил через jail.d:
+Fail2Ban:
 
 ```bash
 sudo apt install -y fail2ban
@@ -38,35 +38,40 @@ sudo fail2ban-client status sshd
 
 ![Fail2Ban](img/fail2ban-sshd.png)
 
-Логи Suricata: /var/log/suricata/fast.log и eve.json.
-Fail2Ban смотрит /var/log/auth.log.
+Логи: /var/log/suricata/fast.log, /var/log/suricata/eve.json, /var/log/fail2ban.log, /var/log/auth.log.
 
 ## Задание 1
 
-С check гонял nmap на 192.168.114.130 по методичке (-sT, -sS, -sV).
+С check на 192.168.114.130 гонял nmap (-sT, -sS, -sV).
 
-![nmap задание 1](img/task1-nmap.png)
+![nmap](img/task1-nmap.png)
 
-Открыт 22/tcp ssh (OpenSSH 8.9p1), остальные из top-1000 closed.
+Открыт 22/tcp ssh, OpenSSH 8.9p1. Остальные порты из top-1000 closed.
 
-Suricata на target (eve.json, alerts):
+Suricata (alerts в eve.json):
 
-![Suricata задание 1](img/task1-suricata.png)
+![Suricata](img/task1-suricata.png)
 
-В логе алерты с 192.168.114.20 на 192.168.114.130: `LOCAL TCP SYN flood/scan to HOME_NET`, `LOCAL SSH port SYN`.
+Алерты с 192.168.114.20 на .130: LOCAL TCP SYN flood/scan to HOME_NET и LOCAL SSH port SYN.
 
 Fail2Ban после сканов:
 
-![Fail2Ban задание 1](img/task1-fail2ban.png)
+![Fail2Ban](img/task1-fail2ban.png)
 
-Комментарий: Suricata увидела скан с check. Fail2Ban failed/banned = 0 - для nmap так и есть, jail sshd смотрит auth.log (неудачный логин), а не сканы портов.
+Suricata скан поймала. Fail2Ban тут 0 failed / 0 banned: jail sshd читает auth.log (логины), а не nmap.
 
 ## Задание 2
 
-Тоже с check по методичке.
+С check по методичке: hydra к ssh на 192.168.114.130, словари users.txt / pass.txt.
 
-```text
+![hydra](img/task2-hydra.png)
 
-```
+Пароль не подобрал (0 valid password). Часть воркеров оборвалась после бана.
 
-Комментарий:
+На target Fail2Ban:
+
+![Fail2Ban](img/task2-fail2ban.png)
+
+Total failed: 141, currently banned: 1, Banned IP list: 192.168.114.20.
+
+Fail2Ban отработал: после перебора с check IP .20 ушёл в бан. Hydra как раз упёрлась в это (коннекты перестали проходить).
