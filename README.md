@@ -38,19 +38,22 @@ sudo fail2ban-client status sshd
 
 ![Fail2Ban](img/fail2ban-sshd.png)
 
-Пока failed/banned нули, задания из методички ещё не гонял.
 Логи Suricata: /var/log/suricata/fast.log и eve.json.
 Fail2Ban смотрит /var/log/auth.log.
 
 ## Задание 1
 
-Проверки с check на target по методичке.
+С check гонял nmap на 192.168.114.130 по методичке: -sA, -sT, -sS, -sV.
+
+![nmap задание 1](img/task1-nmap.png)
+
+По скрину: host up. -sA: порты unfiltered. -sT/-sS/-sV: среди top-1000 портов все closed.
 
 ```text
-
+(сюда потом кусок Suricata fast.log / Fail2Ban status после сканов)
 ```
 
-Комментарий:
+Комментарий: проверки с check сделал. Fail2Ban на сканы портов обычно не банит (jail sshd смотрит логин по SSH). Осталось снять с target хвост Suricata и status Fail2Ban.
 
 ## Задание 2
 
