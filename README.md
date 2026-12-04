@@ -43,17 +43,23 @@ Fail2Ban смотрит /var/log/auth.log.
 
 ## Задание 1
 
-С check гонял nmap на 192.168.114.130 по методичке: -sA, -sT, -sS, -sV.
+С check гонял nmap на 192.168.114.130 по методичке (-sT, -sS, -sV).
 
 ![nmap задание 1](img/task1-nmap.png)
 
-По скрину: host up. -sA: порты unfiltered. -sT/-sS/-sV: среди top-1000 портов все closed.
+Открыт 22/tcp ssh (OpenSSH 8.9p1), остальные из top-1000 closed.
 
-```text
-(сюда потом кусок Suricata fast.log / Fail2Ban status после сканов)
-```
+Suricata на target (eve.json, alerts):
 
-Комментарий: проверки с check сделал. Fail2Ban на сканы портов обычно не банит (jail sshd смотрит логин по SSH). Осталось снять с target хвост Suricata и status Fail2Ban.
+![Suricata задание 1](img/task1-suricata.png)
+
+В логе алерты с 192.168.114.20 на 192.168.114.130: `LOCAL TCP SYN flood/scan to HOME_NET`, `LOCAL SSH port SYN`.
+
+Fail2Ban после сканов:
+
+![Fail2Ban задание 1](img/task1-fail2ban.png)
+
+Комментарий: Suricata увидела скан с check. Fail2Ban failed/banned = 0 - для nmap так и есть, jail sshd смотрит auth.log (неудачный логин), а не сканы портов.
 
 ## Задание 2
 
